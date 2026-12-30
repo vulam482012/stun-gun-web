@@ -1,0 +1,33 @@
+{
+  "name": "Volt-X9 — Mô phỏng súng chích điện",
+  "short_name": "Volt-X9",
+  "description": "Ứng dụng web mô phỏng súng chích điện giải trí với tia hồ quang 60fps, âm thanh tổng hợp, rung và đèn flash.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "categories": ["entertainment", "games"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

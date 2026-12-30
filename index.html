@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d" id="metaThemeColor">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Mô phỏng súng chích điện giải trí cực thật trên điện thoại và máy tính: tia hồ quang Canvas 60fps, âm thanh tổng hợp Web Audio, rung giật và đèn Flash camera.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Volt-X9">
+
+  <!-- Open Graph / Chia sẻ Messenger, Zalo, Discord -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="Volt-X9 Simulator">
+  <meta property="og:title" content="Volt-X9 ⚡ Mô phỏng súng chích điện giải trí">
+  <meta property="og:description" content="Tia sét hồ quang 60fps, tiếng điện rè chân thực, rung máy, chớp màn hình & đèn Flash camera. Chạm để thử ngay trên điện thoại!">
+  <meta property="og:image" content="./icon-512.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Volt-X9 ⚡ Mô phỏng súng chích điện giải trí">
+  <meta name="twitter:description" content="Trình mô phỏng súng chích điện troll bạn bè với tia sét 60fps, âm thanh Web Audio, rung và đèn Flash.">
+  <meta name="twitter:image" content="./icon-512.png">
+
+  <title>Volt-X9 — Mô phỏng súng chích điện</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-skin="tactical" data-intensity="heavy" data-mode="momentary" data-safety="on" data-firing="false">
+  <!-- Non-interactive screen strobe overlay -->
+  <div id="strobeOverlay" class="strobe-overlay" aria-hidden="true"></div>
+  <!-- Ambient radial vignette glow behind device -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-bolt" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M13.5 2 4.5 13h6l-1.5 9 10.5-12h-6.2z"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">VOLT-X9</span>
+          <span class="brand-tag">MÔ PHỎNG</span>
+        </div>
+      </div>
+
+      <div class="skin-switcher" role="group" aria-label="Chọn màu giao diện">
+        <button type="button" class="skin-btn is-active" data-skin-select="tactical" title="Tactical (Vàng Hazard)" aria-label="Skin Tactical vàng" aria-pressed="true">
+          <span class="skin-dot dot-tactical"></span>
+        </button>
+        <button type="button" class="skin-btn" data-skin-select="volt" title="Volt (Xanh Cyan)" aria-label="Skin Volt xanh cyan" aria-pressed="false">
+          <span class="skin-dot dot-volt"></span>
+        </button>
+        <button type="button" class="skin-btn" data-skin-select="plasma" title="Plasma (Tím Neon)" aria-label="Skin Plasma tím neon" aria-pressed="false">
+          <span class="skin-dot dot-plasma"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HARDWARE STATUS STRIP -->
+    <div class="hw-strip" aria-live="polite">
+      <span id="badgeVibrate" class="hw-badge">
+        <span class="hw-dot"></span>
+        <span class="hw-label">Rung: đang kiểm tra</span>
+      </span>
+      <span id="badgeTorch" class="hw-badge">
+        <span class="hw-dot"></span>
+        <span class="hw-label">Flash: chờ bật</span>
+      </span>
+    </div>
+
+    <!-- CENTER STAGE: STUN GUN DEVICE -->
+    <main class="stage">
+      <div id="deviceWrapper" class="device-wrapper">
+        <section id="stunDevice" class="stun-device" aria-label="Thiết bị súng chích điện mô phỏng">
+          <!-- ELECTRODE & ARC ZONE -->
+          <div class="electrode-zone" id="electrodeZone">
+            <canvas id="arcCanvas" class="arc-canvas" aria-hidden="true"></canvas>
+
+            <!-- Crisp SVG Twin Metal Prongs & Crown -->
+            <svg class="prongs-svg" viewBox="0 0 260 96" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="prongMetalL" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3c4657"/>
+                  <stop offset="32%" stop-color="#d7e1ef"/>
+                  <stop offset="56%" stop-color="#8b99ad"/>
+                  <stop offset="100%" stop-color="#2c3442"/>
+                </linearGradient>
+                <linearGradient id="prongMetalR" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2c3442"/>
+                  <stop offset="44%" stop-color="#8b99ad"/>
+                  <stop offset="68%" stop-color="#d7e1ef"/>
+                  <stop offset="100%" stop-color="#3c4657"/>
+                </linearGradient>
+                <linearGradient id="collarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#343c4d"/>
+                  <stop offset="100%" stop-color="#141822"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Side guard teeth -->
+              <path d="M22 96 L28 52 L42 52 L48 96 Z" fill="url(#prongMetalL)" stroke="#0f141e" stroke-width="1.2"/>
+              <path d="M212 96 L218 52 L232 52 L238 96 Z" fill="url(#prongMetalR)" stroke="#0f141e" stroke-width="1.2"/>
+              <rect x="20" y="80" width="32" height="16" rx="3" fill="url(#collarGrad)"/>
+              <rect x="208" y="80" width="32" height="16" rx="3" fill="url(#collarGrad)"/>
+
+              <!-- Ceramic insulator bases -->
+              <rect x="48" y="76" width="42" height="20" rx="4" fill="#181d29" stroke="#394459" stroke-width="1.5"/>
+              <rect x="170" y="76" width="42" height="20" rx="4" fill="#181d29" stroke="#394459" stroke-width="1.5"/>
+
+              <!-- Main left electrode prong -->
+              <path d="M55 78 L58 24 Q59 16 69 16 L82 16 Q86 16 86 24 L84 78 Z" fill="url(#prongMetalL)" stroke="#0f141f" stroke-width="1.5"/>
+              <!-- Left inner contact spike -->
+              <polygon points="84,30 100,37 84,44" fill="#cbd5e1" stroke="#1e293b" stroke-width="1"/>
+              <!-- Left glowing tip target anchor (cx=98, cy=37) -->
+              <circle cx="98" cy="37" r="3" fill="var(--accent)" opacity="0.25" class="prong-anchor-left"/>
+
+              <!-- Main right electrode prong -->
+              <path d="M176 78 L174 24 Q174 16 178 16 L191 16 Q201 16 202 24 L205 78 Z" fill="url(#prongMetalR)" stroke="#0f141f" stroke-width="1.5"/>
+              <!-- Right inner contact spike -->
+              <polygon points="176,30 160,37 176,44" fill="#cbd5e1" stroke="#1e293b" stroke-width="1"/>
+              <!-- Right glowing tip target anchor (cx=162, cy=37) -->
+              <circle cx="162" cy="37" r="3" fill="var(--accent)" opacity="0.25" class="prong-anchor-right"/>
+
+              <!-- Center flash emitter lens -->
+              <rect x="108" y="74" width="44" height="20" rx="6" fill="#0d111a" stroke="#2c3547" stroke-width="1.5"/>
+              <circle cx="130" cy="84" r="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+              <circle id="deviceLedLens" cx="130" cy="84" r="3.5" fill="#64748b"/>
+            </svg>
+          </div>
+
+          <!-- TACTICAL BODY CHASSIS -->
+          <div class="chassis">
+            <!-- Top caution bezel strip -->
+            <div class="chassis-head">
+              <span class="screw" aria-hidden="true"></span>
+              <div class="hazard-bar" aria-hidden="true"></div>
+              <span class="screw" aria-hidden="true"></span>
+            </div>
+
+            <!-- Small LED display screen -->
+            <div class="led-panel" aria-live="polite">
+              <div class="led-row-top">
+                <span id="ledStatusBadge" class="led-status">SAFE</span>
+                <span id="ledSpec" class="led-spec">MẠNH • GIỮ</span>
+              </div>
+              <div class="led-voltage-wrap">
+                <span id="ledVoltage" class="led-voltage">000</span>
+                <span id="ledUnit" class="led-unit">kV</span>
+              </div>
+              <div class="cap-meter" aria-label="Pin tụ điện">
+                <div class="cap-header">
+                  <span>TỤ ĐIỆN</span>
+                  <span id="ledChargeText">100%</span>
+                </div>
+                <div class="cap-track">
+                  <div id="capBarFill" class="cap-fill" style="width: 100%"></div>
+                  <div class="cap-segments" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Safety Switch -->
+            <div class="safety-row">
+              <div class="safety-labels">
+                <span class="safety-title">KHÓA AN TOÀN</span>
+                <span id="safetyHint" class="safety-state">ĐANG KHÓA</span>
+              </div>
+              <button
+                type="button"
+                id="safetySwitch"
+                class="safety-switch is-safe"
+                role="switch"
+                aria-checked="true"
+                aria-label="Công tắc an toàn"
+              >
+                <span class="switch-tag tag-off">MỞ</span>
+                <span class="switch-tag tag-on">KHÓA</span>
+                <span class="switch-thumb">
+                  <span class="switch-pip"></span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Trigger Button -->
+            <div class="trigger-well">
+              <button
+                type="button"
+                id="triggerBtn"
+                class="trigger-btn"
+                aria-label="Nút kích hoạt chích điện"
+                aria-pressed="false"
+              >
+                <span class="trigger-ring" aria-hidden="true"></span>
+                <span class="trigger-core">
+                  <svg class="trigger-icon" viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true">
+                    <path d="M13.5 2 4.5 13h6l-1.5 9 10.5-12h-6.2z"/>
+                  </svg>
+                  <span id="triggerLabel" class="trigger-label">ĐANG KHÓA</span>
+                  <span id="triggerSub" class="trigger-sub">Gạt mở để kích hoạt</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Tactical Grip Knurling -->
+            <div class="chassis-grip" aria-hidden="true">
+              <span class="grip-line"></span>
+              <span class="grip-line"></span>
+              <span class="grip-line"></span>
+              <span class="grip-line"></span>
+              <div class="chassis-foot">
+                <span class="serial">SN • VX9-4096</span>
+                <span class="model-mark">HV-UNIT</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- BOTTOM CONTROL DOCK -->
+    <footer class="control-dock">
+      <div class="segmented-row">
+        <div class="seg-group" role="group" aria-label="Cường độ">
+          <button type="button" class="seg-btn" data-intensity-select="light" aria-pressed="false">Nhẹ</button>
+          <button type="button" class="seg-btn is-active" data-intensity-select="heavy" aria-pressed="true">Mạnh</button>
+          <button type="button" class="seg-btn" data-intensity-select="overload" aria-pressed="false">Quá tải</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Chế độ nút bấm">
+          <button type="button" class="seg-btn is-active" data-mode-select="momentary" aria-pressed="true">Giữ</button>
+          <button type="button" class="seg-btn" data-mode-select="lock" aria-pressed="false">Khóa</button>
+          <button type="button" class="seg-btn" data-mode-select="pulse" aria-pressed="false">Xung</button>
+        </div>
+      </div>
+
+      <div class="toggle-grid" role="group" aria-label="Cài đặt hiệu ứng">
+        <button type="button" id="btnSound" class="fx-btn is-on" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span>Âm thanh</span>
+        </button>
+
+        <button type="button" id="btnVibrate" class="fx-btn is-on" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="4" width="10" height="16" rx="2"/>
+            <path d="M3 8v8M21 8v8"/>
+          </svg>
+          <span>Rung</span>
+        </button>
+
+        <button type="button" id="btnStrobe" class="fx-btn is-on" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span>Chớp</span>
+        </button>
+
+        <button type="button" id="btnTorch" class="fx-btn" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9z"/>
+          </svg>
+          <span>Flash</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ONE-TIME WARNING MODAL -->
+  <div id="warningModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <h1 id="warningTitle" class="modal-title">Lưu ý trước khi chơi</h1>
+      <p class="modal-desc">
+        Đây là <strong>ứng dụng mô phỏng giải trí</strong>, không tạo ra điện thật.
+        Có hiệu ứng <strong>ánh sáng nhấp nháy</strong> và <strong>âm thanh lớn</strong> — bạn có thể tắt bất cứ lúc nào.
+      </p>
+      <p class="modal-sub">Gợi ý: tăng âm lượng điện thoại để trải nghiệm tốt hơn.</p>
+      <button type="button" id="btnAcceptWarning" class="modal-btn">Vào chơi</button>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
