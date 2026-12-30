@@ -25,7 +25,6 @@
   --hazard-stripe: #ffd000;
 
   /* Dynamic runtime vars */
-  --arc-power: 0;
   --jitter-amp: 2.5px;
   --jitter-speed: 65ms;
 
@@ -86,26 +85,27 @@ body {
   -webkit-touch-callout: none;
 }
 
-/* Full-screen strobe overlay (never blocks touches) */
+/* Full-screen strobe overlay (compositor-only opacity, never blocks touches) */
 .strobe-overlay {
   position: fixed;
   inset: 0;
   z-index: 60;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.92), rgba(var(--strobe-rgb), 0.72) 48%, rgba(var(--accent-rgb), 0.48) 100%);
-  mix-blend-mode: screen;
-  transition: opacity 24ms linear;
+  will-change: opacity;
+  contain: strict;
+  background: rgba(var(--strobe-rgb), 0.72);
 }
 
-/* Subtle tactical background & radial light */
+/* Static tactical background & radial light (zero per-frame repaint) */
 .ambient-glow {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  contain: strict;
   background:
-    radial-gradient(ellipse 68% 42% at 50% 26%, rgba(var(--accent-rgb), calc(0.08 + var(--arc-power) * 0.28)), transparent 70%),
+    radial-gradient(ellipse 68% 42% at 50% 26%, rgba(var(--accent-rgb), 0.14), transparent 70%),
     linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 28px 28px, 28px 28px;
@@ -205,7 +205,7 @@ body {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 140ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition: transform 120ms ease, border-color 140ms ease;
 }
 
 .skin-btn:active {
@@ -213,8 +213,7 @@ body {
 }
 
 .skin-btn.is-active {
-  border-color: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.45);
+  border-color: rgba(255, 255, 255, 0.85);
 }
 
 .skin-dot {
@@ -296,21 +295,22 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform;
+  contain: layout paint;
 }
 
 .device-wrapper.is-shaking {
+  will-change: transform;
   animation: deviceJitter var(--jitter-speed) steps(2, end) infinite;
 }
 
 @keyframes deviceJitter {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-  16%  { transform: translate3d(calc(var(--jitter-amp) * -1), calc(var(--jitter-amp) * 0.7), 0) rotate(-0.55deg); }
-  33%  { transform: translate3d(var(--jitter-amp), calc(var(--jitter-amp) * -0.8), 0) rotate(0.6deg); }
-  50%  { transform: translate3d(calc(var(--jitter-amp) * -0.8), calc(var(--jitter-amp) * -0.6), 0) rotate(-0.35deg); }
-  66%  { transform: translate3d(calc(var(--jitter-amp) * 0.9), calc(var(--jitter-amp) * 0.9), 0) rotate(0.5deg); }
-  83%  { transform: translate3d(calc(var(--jitter-amp) * -0.6), calc(var(--jitter-amp) * 0.35), 0) rotate(-0.45deg); }
-  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  0%   { transform: translate3d(0, 0, 0); }
+  16%  { transform: translate3d(calc(var(--jitter-amp) * -1), calc(var(--jitter-amp) * 0.7), 0); }
+  33%  { transform: translate3d(var(--jitter-amp), calc(var(--jitter-amp) * -0.8), 0); }
+  50%  { transform: translate3d(calc(var(--jitter-amp) * -0.8), calc(var(--jitter-amp) * -0.6), 0); }
+  66%  { transform: translate3d(calc(var(--jitter-amp) * 0.9), calc(var(--jitter-amp) * 0.9), 0); }
+  83%  { transform: translate3d(calc(var(--jitter-amp) * -0.6), calc(var(--jitter-amp) * 0.35), 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .stun-device {
@@ -322,9 +322,12 @@ body {
   justify-content: center;
   position: relative;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-/* Electrodes + Arc Canvas zone */
+/* Electrodes + compact Arc Canvas zone */
 .electrode-zone {
   position: relative;
   width: 100%;
@@ -339,12 +342,12 @@ body {
 
 .arc-canvas {
   position: absolute;
-  left: -26%;
-  right: -26%;
-  top: -54%;
-  bottom: -16%;
-  width: 152%;
-  height: 170%;
+  left: -4%;
+  right: -4%;
+  top: -22%;
+  bottom: -2%;
+  width: 108%;
+  height: 124%;
   z-index: 3;
   pointer-events: none;
 }
@@ -354,15 +357,13 @@ body {
   height: 100%;
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 0 calc(var(--arc-power) * 18px) rgba(var(--accent-rgb), 0.85));
 }
 
 body[data-firing="true"] #deviceLedLens {
   fill: var(--arc-core);
-  filter: drop-shadow(0 0 8px var(--accent));
 }
 
-/* Main tactical body chassis */
+/* Main tactical body chassis (static shadow, zero per-frame repaint) */
 .chassis {
   width: 100%;
   position: relative;
@@ -375,16 +376,14 @@ body[data-firing="true"] #deviceLedLens {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -10px 24px rgba(0, 0, 0, 0.55),
-    0 20px 44px rgba(0, 0, 0, 0.72),
-    0 0 calc(var(--arc-power) * 42px) rgba(var(--accent-rgb), calc(var(--arc-power) * 0.42));
+    0 14px 28px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   gap: clamp(9px, 1.5dvh, 14px);
-  transition: box-shadow 60ms linear, border-color 120ms ease;
 }
 
 body[data-firing="true"] .chassis {
-  border-color: rgba(var(--accent-rgb), 0.7);
+  border-color: rgba(var(--accent-rgb), 0.78);
 }
 
 /* Subtle tactical side grooves */
@@ -489,7 +488,6 @@ body[data-firing="true"] .chassis {
   color: #05070d;
   background: var(--accent);
   border-color: var(--arc-core);
-  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.75);
 }
 
 .led-status.is-cooldown {
@@ -519,14 +517,16 @@ body[data-firing="true"] .chassis {
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.08em;
-  color: rgba(var(--accent-rgb), 0.92);
-  text-shadow: 0 0 14px rgba(var(--accent-rgb), calc(0.28 + var(--arc-power) * 0.62));
+  color: rgba(var(--accent-rgb), 0.94);
   font-variant-numeric: tabular-nums;
 }
 
 body[data-safety="on"] .led-voltage {
   color: #64748b;
-  text-shadow: none;
+}
+
+body[data-firing="true"] .led-voltage {
+  color: var(--arc-core);
 }
 
 .led-unit {
@@ -566,13 +566,10 @@ body[data-safety="on"] .led-voltage {
   width: 100%;
   border-radius: 3px;
   background: linear-gradient(90deg, var(--accent-2), var(--accent));
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
-  transition: width 70ms linear;
 }
 
 .cap-fill.is-low {
   background: linear-gradient(90deg, #dc2626, #f97316);
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
 }
 
 .cap-segments {
@@ -734,9 +731,8 @@ body[data-safety="off"] .safety-state {
   background: linear-gradient(180deg, #242d42 0%, #151b2b 58%, #0f1422 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 6px 0 #070a12,
-    0 12px 24px rgba(0, 0, 0, 0.65);
-  transition: transform 70ms ease, box-shadow 70ms ease, border-color 120ms ease, background 120ms ease;
+    0 5px 0 #070a12;
+  transition: transform 60ms ease, border-color 90ms ease;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -748,7 +744,6 @@ body[data-safety="off"] .safety-state {
   border-radius: 12px;
   border: 1px dashed rgba(148, 163, 184, 0.18);
   pointer-events: none;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 body[data-safety="off"] .trigger-btn {
@@ -764,28 +759,21 @@ body[data-safety="off"] .trigger-ring {
 
 .trigger-btn.is-active,
 .trigger-btn:active {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 2px 12px rgba(0, 0, 0, 0.55),
-    0 2px 0 #070a12,
-    0 0 28px rgba(var(--accent-rgb), 0.45);
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 2px 0 #070a12;
 }
 
 body[data-firing="true"] .trigger-btn {
   border-color: var(--arc-core);
   background:
-    radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb), 0.55), rgba(var(--accent-rgb), 0.16) 65%),
+    radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb), 0.52), rgba(var(--accent-rgb), 0.16) 65%),
     linear-gradient(180deg, #2c3750 0%, #171e30 100%);
-  box-shadow:
-    inset 0 0 24px rgba(var(--accent-rgb), 0.45),
-    0 2px 0 #070a12,
-    0 0 36px rgba(var(--accent-rgb), 0.65);
+  box-shadow: 0 2px 0 #070a12;
 }
 
 body[data-firing="true"] .trigger-ring {
   border-style: solid;
   border-color: var(--arc-core);
-  box-shadow: inset 0 0 18px rgba(var(--accent-rgb), 0.4);
 }
 
 .trigger-core {
@@ -799,18 +787,15 @@ body[data-firing="true"] .trigger-ring {
 
 .trigger-icon {
   color: var(--text-muted);
-  transition: color 120ms ease, filter 120ms ease, transform 90ms ease;
 }
 
 body[data-safety="off"] .trigger-icon {
   color: var(--accent);
-  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.5));
 }
 
 body[data-firing="true"] .trigger-icon {
   color: var(--arc-core);
-  filter: drop-shadow(0 0 14px var(--accent));
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .trigger-label {
@@ -827,7 +812,6 @@ body[data-safety="off"] .trigger-label {
 
 body[data-firing="true"] .trigger-label {
   color: var(--arc-core);
-  text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.9);
 }
 
 .trigger-sub {
@@ -876,10 +860,8 @@ body[data-firing="true"] .trigger-sub {
   gap: 8px;
   padding: 9px;
   border-radius: 18px;
-  background: rgba(12, 16, 28, 0.88);
+  background: #0c101ce8;
   border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 .segmented-row {
@@ -909,13 +891,12 @@ body[data-firing="true"] .trigger-sub {
   background: transparent;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  transition: background 120ms ease, color 120ms ease;
 }
 
 .seg-btn.is-active {
   color: #05070d;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35);
 }
 
 .toggle-grid {
@@ -990,9 +971,7 @@ body[data-firing="true"] .trigger-sub {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(5, 7, 13, 0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(5, 7, 13, 0.94);
 }
 
 .modal-backdrop.is-hidden {

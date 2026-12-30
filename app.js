@@ -16,7 +16,14 @@
       accent2: "#ff9100",
       arcCore: "#fffef0",
       arcRgb: [255, 208, 0],
-      sparkRgb: [255, 168, 40],
+      haloStroke: "rgba(255, 208, 0, 0.16)",
+      haloStrokeDim: "rgba(255, 208, 0, 0.12)",
+      midStroke: "rgba(255, 208, 0, 0.78)",
+      coronaOuter: "rgba(255, 208, 0, 0.09)",
+      coronaMid: "rgba(255, 208, 0, 0.20)",
+      coronaInner: "rgba(255, 254, 240, 0.74)",
+      sparkColor: "#ffa828",
+      sparkHotColor: "#fffce8",
       themeColor: "#05070d"
     },
     volt: {
@@ -25,7 +32,14 @@
       accent2: "#0ea5e9",
       arcCore: "#f0fdff",
       arcRgb: [0, 229, 255],
-      sparkRgb: [110, 242, 255],
+      haloStroke: "rgba(0, 229, 255, 0.16)",
+      haloStrokeDim: "rgba(0, 229, 255, 0.12)",
+      midStroke: "rgba(0, 229, 255, 0.78)",
+      coronaOuter: "rgba(0, 229, 255, 0.09)",
+      coronaMid: "rgba(0, 229, 255, 0.20)",
+      coronaInner: "rgba(240, 253, 255, 0.74)",
+      sparkColor: "#6ef2ff",
+      sparkHotColor: "#fffce8",
       themeColor: "#05070d"
     },
     plasma: {
@@ -34,10 +48,24 @@
       accent2: "#8b5cf6",
       arcCore: "#fdf4ff",
       arcRgb: [217, 70, 239],
-      sparkRgb: [232, 121, 249],
+      haloStroke: "rgba(217, 70, 239, 0.16)",
+      haloStrokeDim: "rgba(217, 70, 239, 0.12)",
+      midStroke: "rgba(217, 70, 239, 0.78)",
+      coronaOuter: "rgba(217, 70, 239, 0.09)",
+      coronaMid: "rgba(217, 70, 239, 0.20)",
+      coronaInner: "rgba(253, 244, 255, 0.74)",
+      sparkColor: "#e879f9",
+      sparkHotColor: "#fffce8",
       themeColor: "#05070d"
     }
   };
+
+  function detectMobileProfile() {
+    const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    return Boolean(coarse || window.innerWidth < 768);
+  }
+
+  let isMobileProfile = detectMobileProfile();
 
   const INTENSITIES = {
     light: {
@@ -48,24 +76,28 @@
       unit: "kV",
       drainPerSec: 4.5,
       boltCount: 2,
-      displacement: 18,
-      branchChance: 0.25,
+      mobileBoltCount: 1,
+      displacement: 15,
+      branchChance: 0.22,
       sparksPerFrame: 2,
+      mobileSparksPerFrame: 1,
       freqBase: 92,
       freqMod: 18,
       filterFreq: 2100,
       filterQ: 1.4,
       gain: 0.26,
-      crackleHz: 24,
-      vibratePattern: [45, 35, 35, 35],
-      vibrateRepeatMs: 145,
+      crackleHz: 22,
+      // Long single pattern (~1.2s) so vibrate() is not called frequently
+      vibratePattern: [55, 45, 45, 45, 55, 45, 45, 45, 55, 45, 45, 45, 55, 45, 45, 45, 55, 45, 45, 45, 55, 45, 45, 45],
+      vibrateRepeatMs: 1220,
       jitterAmp: "1.6px",
-      jitterSpeed: "82ms",
-      strobeIntervalMs: 95,
+      jitterSpeed: "84ms",
+      strobeIntervalMs: 105,
       strobePeak: 0.34,
       pulseOnMs: 280,
       pulseOffMs: 260,
-      torchPeriodMs: 140
+      // Max ~3 toggles/sec for low-end Android camera drivers
+      torchPeriodMs: 340
     },
     heavy: {
       label: "MẠNH",
@@ -75,24 +107,28 @@
       unit: "kV",
       drainPerSec: 9.5,
       boltCount: 3,
-      displacement: 27,
-      branchChance: 0.42,
-      sparksPerFrame: 4,
+      mobileBoltCount: 2,
+      displacement: 22,
+      branchChance: 0.34,
+      sparksPerFrame: 3,
+      mobileSparksPerFrame: 2,
       freqBase: 118,
       freqMod: 32,
       filterFreq: 3100,
       filterQ: 1.15,
       gain: 0.42,
-      crackleHz: 36,
-      vibratePattern: [65, 22, 45, 18, 85, 18],
-      vibrateRepeatMs: 245,
+      crackleHz: 32,
+      // Long single pattern (~1.4s)
+      vibratePattern: [75, 25, 55, 20, 90, 25, 75, 25, 55, 20, 90, 25, 75, 25, 55, 20, 90, 25, 75, 25, 55, 20, 90, 25],
+      vibrateRepeatMs: 1420,
       jitterAmp: "2.8px",
-      jitterSpeed: "58ms",
-      strobeIntervalMs: 65,
-      strobePeak: 0.56,
+      jitterSpeed: "62ms",
+      strobeIntervalMs: 78,
+      strobePeak: 0.52,
       pulseOnMs: 230,
       pulseOffMs: 170,
-      torchPeriodMs: 95
+      // Max ~3.3 toggles/sec
+      torchPeriodMs: 300
     },
     overload: {
       label: "QUÁ TẢI",
@@ -101,25 +137,29 @@
       voltageText: (_v, tick) => (tick % 8 < 5 ? "MAX" : "1.5M"),
       unit: "V",
       drainPerSec: 17.5,
-      boltCount: 4,
-      displacement: 36,
-      branchChance: 0.58,
-      sparksPerFrame: 7,
+      boltCount: 3,
+      mobileBoltCount: 2,
+      displacement: 28,
+      branchChance: 0.45,
+      sparksPerFrame: 4,
+      mobileSparksPerFrame: 2,
       freqBase: 142,
       freqMod: 54,
       filterFreq: 4200,
       filterQ: 0.9,
       gain: 0.58,
-      crackleHz: 52,
-      vibratePattern: [90, 12, 60, 10, 110, 10, 50, 10],
-      vibrateRepeatMs: 345,
-      jitterAmp: "4.4px",
-      jitterSpeed: "42ms",
-      strobeIntervalMs: 42,
-      strobePeak: 0.78,
+      crackleHz: 42,
+      // Long single pattern (~1.6s)
+      vibratePattern: [100, 18, 70, 14, 110, 18, 70, 14, 100, 18, 70, 14, 110, 18, 70, 14, 100, 18, 70, 14, 110, 18, 70, 14, 100, 18, 70, 14, 110, 18, 70, 14],
+      vibrateRepeatMs: 1620,
+      jitterAmp: "4.0px",
+      jitterSpeed: "48ms",
+      strobeIntervalMs: 58,
+      strobePeak: 0.68,
       pulseOnMs: 190,
       pulseOffMs: 110,
-      torchPeriodMs: 65
+      // Max ~3.8 toggles/sec
+      torchPeriodMs: 260
     }
   };
 
@@ -272,7 +312,7 @@
 
     function createNoiseBuffer(audioCtx) {
       const sampleRate = audioCtx.sampleRate;
-      const length = sampleRate * 1.5;
+      const length = Math.round(sampleRate * 0.6);
       const buffer = audioCtx.createBuffer(1, length, sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < length; i++) {
@@ -433,7 +473,8 @@
           0.006
         );
 
-        const interval = Math.max(16, (1000 / preset.crackleHz) * (0.65 + Math.random() * 0.75));
+        const minInterval = isMobileProfile ? 42 : 20;
+        const interval = Math.max(minInterval, (1000 / preset.crackleHz) * (0.75 + Math.random() * 0.7));
         crackleTimer = setTimeout(tick, interval);
       };
       tick();
@@ -486,12 +527,15 @@
   })();
 
   // =========================================================================
-  // 5. HAPTICS ENGINE (VIBRATION API + CSS JITTER FALLBACK)
+  // 5. HAPTICS ENGINE (LOW-OVERHEAD VIBRATION API + CSS JITTER FALLBACK)
   // =========================================================================
   const HapticsEngine = (() => {
     const apiSupported = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
     let hardwareLikelyWorking = apiSupported;
     let repeatTimer = null;
+    let isVibrating = false;
+    let vibrateCallCount = 0;
+    let vibrateStopCount = 0;
 
     function updateBadge() {
       const el = dom.badgeVibrate;
@@ -513,6 +557,7 @@
     function vibrateSafe(pattern) {
       if (!apiSupported) return false;
       try {
+        vibrateCallCount += 1;
         const ok = navigator.vibrate(pattern);
         if (!ok && pattern !== 0 && !(Array.isArray(pattern) && pattern.length === 0)) {
           hardwareLikelyWorking = false;
@@ -527,24 +572,31 @@
     }
 
     function start() {
-      stop();
+      if (repeatTimer) {
+        clearInterval(repeatTimer);
+        repeatTimer = null;
+      }
       const preset = INTENSITIES[state.intensity];
       dom.deviceWrapper.style.setProperty("--jitter-amp", preset.jitterAmp);
       dom.deviceWrapper.style.setProperty("--jitter-speed", preset.jitterSpeed);
 
-      if (!state.vibrateEnabled) return;
+      if (!state.vibrateEnabled) {
+        stop();
+        return;
+      }
 
-      // Always run CSS jitter so desktop & iOS Safari feel powerful electric recoil
+      // Always run CSS translate3d jitter so desktop & iOS Safari feel electric recoil
       dom.deviceWrapper.classList.add("is-shaking");
 
       if (apiSupported) {
-        vibrateSafe(preset.vibratePattern);
+        isVibrating = vibrateSafe(preset.vibratePattern);
+        // Only resend at the full pattern duration (~1.2–1.6s), never per frame
         repeatTimer = setInterval(() => {
           if (!state.firing || !state.vibrateEnabled) {
             stop();
             return;
           }
-          vibrateSafe(INTENSITIES[state.intensity].vibratePattern);
+          isVibrating = vibrateSafe(INTENSITIES[state.intensity].vibratePattern);
         }, preset.vibrateRepeatMs);
       }
     }
@@ -555,7 +607,9 @@
         repeatTimer = null;
       }
       dom.deviceWrapper.classList.remove("is-shaking");
-      if (apiSupported) {
+      if (apiSupported && isVibrating) {
+        isVibrating = false;
+        vibrateStopCount += 1;
         try {
           navigator.vibrate(0);
         } catch {
@@ -571,6 +625,7 @@
 
     return {
       isSupported: () => apiSupported,
+      getStats: () => ({ vibrateCallCount, vibrateStopCount }),
       updateBadge,
       start,
       stop,
@@ -579,9 +634,10 @@
   })();
 
   // =========================================================================
-  // 6. CAMERA TORCH API ENGINE (OPTIONAL FLASHLIGHT SYNC)
+  // 6. CAMERA TORCH API ENGINE (SLOW-DRIVER SAFE, DEFAULT OFF)
   // =========================================================================
   const TorchEngine = (() => {
+    const TORCH_TIMEOUT_MS = 250;
     let stream = null;
     let track = null;
     let torchSupported = false;
@@ -589,6 +645,7 @@
     let strobeTimer = null;
     let constraintBusy = false;
     let desiredTorchState = false;
+    let steadyFallback = false;
     let lastError = null;
 
     const mediaSupported =
@@ -603,7 +660,7 @@
 
       if (torchSupported && stream && state.torchEnabled) {
         el.classList.add("is-ready");
-        label.textContent = "Flash: camera thật";
+        label.textContent = steadyFallback ? "Flash: sáng tĩnh" : "Flash: camera thật";
       } else if (!mediaSupported) {
         el.classList.add("is-sim");
         label.textContent = "Flash: chớp màn hình";
@@ -614,8 +671,35 @@
         el.classList.add("is-sim");
         label.textContent = "Flash: không hỗ trợ";
       } else {
-        label.textContent = "Flash: chờ bật";
+        label.textContent = "Flash: đang tắt";
       }
+    }
+
+    function switchToSteadyFallback() {
+      if (steadyFallback) return;
+      steadyFallback = true;
+      if (strobeTimer) {
+        clearInterval(strobeTimer);
+        strobeTimer = null;
+      }
+      updateBadge();
+      showToast("Đèn Flash phản hồi chậm — giữ sáng tĩnh khi chích.");
+      if (state.firing && track && torchSupported) {
+        desiredTorchState = true;
+      }
+    }
+
+    function applyConstraintsWithTimeout(on) {
+      let timerId = null;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error("torch_timeout")), TORCH_TIMEOUT_MS);
+      });
+      return Promise.race([
+        track.applyConstraints({ advanced: [{ torch: on }] }),
+        timeoutPromise
+      ]).finally(() => {
+        if (timerId) clearTimeout(timerId);
+      });
     }
 
     async function applyTorch(on) {
@@ -623,18 +707,21 @@
       if (!track || !torchSupported || constraintBusy) return;
       if (activeFlash === desiredTorchState) return;
       constraintBusy = true;
+      const started = performance.now();
       try {
-        await track.applyConstraints({
-          advanced: [{ torch: desiredTorchState }]
-        });
+        await applyConstraintsWithTimeout(desiredTorchState);
+        const elapsed = performance.now() - started;
         activeFlash = desiredTorchState;
-      } catch {
-        // Silently degrade if device fails mid-pulse
+        if (!steadyFallback && elapsed > TORCH_TIMEOUT_MS) {
+          switchToSteadyFallback();
+        }
+      } catch (err) {
+        const wasTimeout = err && err.message === "torch_timeout";
+        if (!steadyFallback && (wasTimeout || desiredTorchState)) {
+          switchToSteadyFallback();
+        }
       } finally {
         constraintBusy = false;
-        if (track && torchSupported && activeFlash !== desiredTorchState) {
-          applyTorch(desiredTorchState);
-        }
       }
     }
 
@@ -651,17 +738,25 @@
     function startPulse() {
       stopPulse();
       if (!state.torchEnabled || !track || !torchSupported) return;
-      const preset = INTENSITIES[state.intensity];
-      let on = true;
       applyTorch(true);
+      if (steadyFallback) return;
+
+      const preset = INTENSITIES[state.intensity];
+      // Clamp interval >= 250ms (max <= 4 toggles/sec) so low-end drivers don't stall
+      const safePeriod = Math.max(250, preset.torchPeriodMs);
+      let on = true;
       strobeTimer = setInterval(() => {
-        if (!state.firing || !state.torchEnabled || !track || !torchSupported) {
-          stopPulse();
+        if (!state.firing || !state.torchEnabled || !track || !torchSupported || steadyFallback) {
+          if (strobeTimer) {
+            clearInterval(strobeTimer);
+            strobeTimer = null;
+          }
+          if (state.firing && steadyFallback) applyTorch(true);
           return;
         }
         on = !on;
         applyTorch(on);
-      }, preset.torchPeriodMs);
+      }, safePeriod);
     }
 
     async function enable() {
@@ -706,6 +801,7 @@
         track = nextTrack;
         torchSupported = true;
         activeFlash = false;
+        steadyFallback = false;
         state.torchEnabled = true;
         updateBadge();
         showToast("Đã bật đèn Flash camera thật!");
@@ -726,7 +822,10 @@
     }
 
     function release(keepEnabledFlag = false) {
-      stopPulse();
+      if (strobeTimer) {
+        clearInterval(strobeTimer);
+        strobeTimer = null;
+      }
       if (track) {
         try {
           track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
@@ -746,6 +845,7 @@
       torchSupported = false;
       activeFlash = false;
       desiredTorchState = false;
+      steadyFallback = false;
       if (!keepEnabledFlag) {
         state.torchEnabled = false;
       }
@@ -755,6 +855,7 @@
     return {
       isSupported: () => mediaSupported,
       isActive: () => Boolean(stream && torchSupported),
+      isSteadyFallback: () => steadyFallback,
       updateBadge,
       enable,
       release,
@@ -764,16 +865,18 @@
   })();
 
   // =========================================================================
-  // 7. SCREEN STROBE CONTROLLER
+  // 7. SCREEN STROBE CONTROLLER (COMPOSITOR-ONLY OPACITY)
   // =========================================================================
   const StrobeEngine = (() => {
     let lastToggle = 0;
     let on = false;
+    let visible = false;
 
     function update(now, isFiring) {
       if (!isFiring || !state.strobeEnabled) {
-        if (on) {
+        if (visible || on) {
           on = false;
+          visible = false;
           dom.strobeOverlay.style.opacity = "0";
         }
         return;
@@ -782,37 +885,63 @@
       if (now - lastToggle >= preset.strobeIntervalMs) {
         lastToggle = now;
         on = !on;
-        const opacity = on ? preset.strobePeak * (0.68 + Math.random() * 0.35) : 0.04;
-        dom.strobeOverlay.style.opacity = opacity.toFixed(3);
+        visible = true;
+        const opacity = on ? preset.strobePeak * (0.7 + Math.random() * 0.3) : 0.04;
+        dom.strobeOverlay.style.opacity = opacity.toFixed(2);
       }
     }
 
     function stop() {
       on = false;
-      dom.strobeOverlay.style.opacity = "0";
+      if (visible) {
+        visible = false;
+        dom.strobeOverlay.style.opacity = "0";
+      }
     }
 
-    return { update, stop };
+    return { update, stop, isActive: () => visible };
   })();
 
   // =========================================================================
-  // 8. CANVAS ARC & PARTICLE ENGINE (MIDPOINT DISPLACEMENT, 60FPS HIDPI)
+  // 8. CANVAS ARC & PARTICLE ENGINE (MOBILE-OPTIMIZED, OBJECT POOL, NO BLUR)
   // =========================================================================
   const ArcRenderer = (() => {
     const canvas = dom.arcCanvas;
-    const ctx = canvas.getContext("2d");
-    const particles = [];
+    const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
+    const MAX_POOL = 36;
+    const pool = Array.from({ length: MAX_POOL }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      life: 0,
+      decay: 0.06,
+      size: 1.5,
+      hot: true
+    }));
+    const boltPoints = [];
+    const branchPoints = [];
+
     let cssWidth = 300;
-    let cssHeight = 160;
+    let cssHeight = 120;
     let dpr = 1;
     let glowPower = 0;
-    let leftTip = { x: 100, y: 80 };
-    let rightTip = { x: 200, y: 80 };
+    let activeParticleCount = 0;
+    let lastArcDraw = 0;
+    let leftTip = { x: 100, y: 60 };
+    let rightTip = { x: 200, y: 60 };
+
+    function maxParticlesForProfile() {
+      return isMobileProfile ? 18 : MAX_POOL;
+    }
 
     function measure() {
+      isMobileProfile = detectMobileProfile();
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      // Strict DPR cap: 1 on mobile/touch, max 1.5 on desktop
+      dpr = isMobileProfile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       cssWidth = rect.width;
       cssHeight = rect.height;
       const targetW = Math.round(cssWidth * dpr);
@@ -822,26 +951,27 @@
         canvas.height = targetH;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
 
       // Compute exact prong tip anchors from SVG overlay
       const svgEl = dom.electrodeZone.querySelector(".prongs-svg");
       if (svgEl) {
         const sRect = svgEl.getBoundingClientRect();
-        // ViewBox 260x96 with preserveAspectRatio="xMidYMax meet"
         const scale = Math.min(sRect.width / 260, sRect.height / 96);
         const offsetX = sRect.left - rect.left + (sRect.width - 260 * scale) / 2;
         const offsetY = sRect.top - rect.top + (sRect.height - 96 * scale);
         leftTip = { x: offsetX + 98 * scale, y: offsetY + 37 * scale };
         rightTip = { x: offsetX + 162 * scale, y: offsetY + 37 * scale };
       } else {
-        leftTip = { x: cssWidth * 0.42, y: cssHeight * 0.56 };
-        rightTip = { x: cssWidth * 0.58, y: cssHeight * 0.56 };
+        leftTip = { x: cssWidth * 0.42, y: cssHeight * 0.52 };
+        rightTip = { x: cssWidth * 0.58, y: cssHeight * 0.52 };
       }
     }
 
     function midpointDisplace(ax, ay, bx, by, depth, disp, out) {
       if (depth <= 0) {
-        out.push({ x: bx, y: by });
+        out.push(bx, by);
         return;
       }
       const mx = (ax + bx) * 0.5;
@@ -855,187 +985,233 @@
       const cx = mx + nx * offset;
       const cy = my + ny * offset;
 
-      midpointDisplace(ax, ay, cx, cy, depth - 1, disp * 0.54, out);
-      midpointDisplace(cx, cy, bx, by, depth - 1, disp * 0.54, out);
+      midpointDisplace(ax, ay, cx, cy, depth - 1, disp * 0.55, out);
+      midpointDisplace(cx, cy, bx, by, depth - 1, disp * 0.55, out);
     }
 
-    function buildBolt(ax, ay, bx, by, depth, disp) {
-      const pts = [{ x: ax, y: ay }];
-      midpointDisplace(ax, ay, bx, by, depth, disp, pts);
-      return pts;
+    function buildBolt(ax, ay, bx, by, depth, disp, out) {
+      out.length = 0;
+      out.push(ax, ay);
+      midpointDisplace(ax, ay, bx, by, depth, disp, out);
     }
 
-    function tracePoints(pts) {
+    function traceFlat(pts) {
       ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) {
+        ctx.lineTo(pts[i], pts[i + 1]);
       }
     }
 
-    function strokeLayeredBolt(pts, skin, widthScale = 1, alpha = 1) {
-      const [r, g, b] = skin.arcRgb;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      // Layer 1: Wide outer plasma halo
-      tracePoints(pts);
-      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${0.24 * alpha})`;
-      ctx.lineWidth = 13 * widthScale;
+    // Layered strokes only — ZERO shadowBlur, ZERO ctx.filter
+    function strokeLayeredBolt(pts, skin, primary) {
+      traceFlat(pts);
+      ctx.strokeStyle = primary ? skin.haloStroke : skin.haloStrokeDim;
+      ctx.lineWidth = primary ? 10 : 6.5;
       ctx.stroke();
 
-      // Layer 2: Mid intense colored glow
-      tracePoints(pts);
-      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${0.72 * alpha})`;
-      ctx.lineWidth = 5.4 * widthScale;
+      traceFlat(pts);
+      ctx.strokeStyle = skin.midStroke;
+      ctx.lineWidth = primary ? 4.2 : 2.6;
       ctx.stroke();
 
-      // Layer 3: Crisp white-hot core
-      tracePoints(pts);
+      traceFlat(pts);
       ctx.strokeStyle = skin.arcCore;
-      ctx.globalAlpha = Math.min(1, alpha * 0.96);
-      ctx.lineWidth = 2.0 * widthScale;
+      ctx.lineWidth = primary ? 1.7 : 1.1;
       ctx.stroke();
-      ctx.globalAlpha = 1;
     }
 
-    function drawCorona(x, y, radius, skin, power) {
-      const [r, g, b] = skin.arcRgb;
-      const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      grad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * power})`);
-      grad.addColorStop(0.28, `rgba(${r}, ${g}, ${b}, ${0.65 * power})`);
-      grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-      ctx.fillStyle = grad;
+    function drawCoronaCircles(x, y, radius, skin) {
+      ctx.fillStyle = skin.coronaOuter;
       ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.arc(x, y, radius * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = skin.coronaMid;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = skin.coronaInner;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.24, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    function spawnSparks(count, skin) {
+    function spawnSparks(count) {
+      const cap = maxParticlesForProfile();
+      if (activeParticleCount >= cap) return;
       const midX = (leftTip.x + rightTip.x) * 0.5;
       const midY = (leftTip.y + rightTip.y) * 0.5;
-      for (let i = 0; i < count; i++) {
-        if (particles.length >= 90) break;
+      const speedCap = state.intensity === "overload" ? 5.6 : 4.2;
+
+      let spawned = 0;
+      for (let i = 0; i < cap && spawned < count; i++) {
+        const p = pool[i];
+        if (p.active) continue;
         const originRoll = Math.random();
-        const ox = originRoll < 0.35 ? leftTip.x : originRoll < 0.7 ? rightTip.x : midX + (Math.random() - 0.5) * 34;
-        const oy = originRoll < 0.7 ? leftTip.y + (Math.random() - 0.5) * 6 : midY + (Math.random() - 0.5) * 14;
-        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.45;
-        const speed = 1.6 + Math.random() * (state.intensity === "overload" ? 7.2 : 5.0);
-        particles.push({
-          x: ox,
-          y: oy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.6,
-          life: 1,
-          decay: 0.032 + Math.random() * 0.055,
-          size: 1.3 + Math.random() * 2.1,
-          rgb: Math.random() > 0.45 ? [255, 252, 232] : skin.sparkRgb
-        });
+        p.active = true;
+        p.x = originRoll < 0.36 ? leftTip.x : originRoll < 0.72 ? rightTip.x : midX + (Math.random() - 0.5) * 28;
+        p.y = originRoll < 0.72 ? leftTip.y + (Math.random() - 0.5) * 5 : midY + (Math.random() - 0.5) * 10;
+        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.35;
+        const speed = 1.4 + Math.random() * speedCap;
+        p.vx = Math.cos(angle) * speed;
+        p.vy = Math.sin(angle) * speed - 0.4;
+        p.life = 1;
+        p.decay = 0.05 + Math.random() * 0.055;
+        p.size = 1.4 + Math.random() * 1.6;
+        p.hot = Math.random() > 0.45;
+        activeParticleCount += 1;
+        spawned += 1;
       }
     }
 
-    function updateParticles(dtScale) {
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
+    function updateAndDrawParticles(dtScale, skin) {
+      if (activeParticleCount === 0) return;
+      const cap = MAX_POOL;
+
+      // Pass 1: hot white-yellow sparks
+      ctx.beginPath();
+      for (let i = 0; i < cap; i++) {
+        const p = pool[i];
+        if (!p.active) continue;
         p.x += p.vx * dtScale;
         p.y += p.vy * dtScale;
-        p.vy += 0.19 * dtScale;
-        p.vx *= Math.pow(0.96, dtScale);
+        p.vy += 0.18 * dtScale;
         p.life -= p.decay * dtScale;
         if (p.life <= 0) {
-          particles.splice(i, 1);
+          p.active = false;
+          activeParticleCount -= 1;
           continue;
         }
-        const [r, g, b] = p.rgb;
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${Math.max(0, p.life)})`;
-        ctx.lineWidth = p.size * p.life;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - p.vx * 1.8, p.y - p.vy * 1.8);
-        ctx.stroke();
+        if (p.hot) {
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * 1.5, p.y - p.vy * 1.5);
+        }
       }
+      ctx.strokeStyle = skin.sparkHotColor;
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+
+      // Pass 2: skin-colored sparks
+      ctx.beginPath();
+      for (let i = 0; i < cap; i++) {
+        const p = pool[i];
+        if (!p.active || p.hot) continue;
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 1.6, p.y - p.vy * 1.6);
+      }
+      ctx.strokeStyle = skin.sparkColor;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
 
-    function render(dtMs, isFiring) {
-      const dtScale = Math.min(2.2, Math.max(0.5, dtMs / 16.67));
+    function clearCanvas() {
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+    }
+
+    function render(now, dtMs, isFiring) {
+      // Cap redraw to ~33–36fps on mobile to keep GPU cool and frame times steady
+      const minInterval = isMobileProfile ? 28 : 0;
+      if (minInterval > 0 && now - lastArcDraw < minInterval) return;
+      const arcDt = lastArcDraw > 0 ? Math.min(80, now - lastArcDraw) : dtMs;
+      lastArcDraw = now;
+
+      const dtScale = Math.min(2.4, Math.max(0.6, arcDt / 16.67));
       const skin = SKINS[state.skin];
       const preset = INTENSITIES[state.intensity];
 
       if (isFiring) {
-        glowPower = Math.min(1, glowPower + 0.28 * dtScale);
+        glowPower = Math.min(1, glowPower + 0.34 * dtScale);
       } else {
-        glowPower = Math.max(0, glowPower - 0.12 * dtScale);
+        glowPower = Math.max(0, glowPower - 0.16 * dtScale);
       }
 
-      dom.body.style.setProperty("--arc-power", glowPower.toFixed(3));
+      if (glowPower <= 0.01 && activeParticleCount === 0) {
+        clearCanvas();
+        return;
+      }
 
-      ctx.clearRect(0, 0, cssWidth, cssHeight);
-      if (glowPower <= 0.01 && particles.length === 0) return;
-
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      clearCanvas();
 
       if (isFiring) {
         state.arcFramesRendered += 1;
 
-        // Ambient plasma bridge glow
-        const midX = (leftTip.x + rightTip.x) * 0.5;
-        const midY = (leftTip.y + rightTip.y) * 0.5;
-        drawCorona(midX, midY, 54 * (state.intensity === "overload" ? 1.35 : 1), skin, 0.52);
-        drawCorona(leftTip.x, leftTip.y, 26 + Math.random() * 10, skin, 0.9);
-        drawCorona(rightTip.x, rightTip.y, 26 + Math.random() * 10, skin, 0.9);
+        // Simple two-circle tip coronas (no per-frame radial gradient allocation)
+        const tipRadius = (isMobileProfile ? 18 : 22) + Math.random() * 5;
+        drawCoronaCircles(leftTip.x, leftTip.y, tipRadius, skin);
+        drawCoronaCircles(rightTip.x, rightTip.y, tipRadius, skin);
 
-        // Main jagged midpoint-displacement bolts between electrodes
-        for (let i = 0; i < preset.boltCount; i++) {
-          const jitterY1 = (Math.random() - 0.5) * 10;
-          const jitterY2 = (Math.random() - 0.5) * 10;
-          const bolts = buildBolt(
+        const bolts = isMobileProfile ? preset.mobileBoltCount : preset.boltCount;
+        const primaryDepth = isMobileProfile ? 3 : 4;
+        const secondaryDepth = isMobileProfile ? 2 : 3;
+        const branchDepth = isMobileProfile ? 2 : 3;
+
+        for (let i = 0; i < bolts; i++) {
+          const jitterY1 = (Math.random() - 0.5) * 8;
+          const jitterY2 = (Math.random() - 0.5) * 8;
+          buildBolt(
             leftTip.x,
             leftTip.y + jitterY1,
             rightTip.x,
             rightTip.y + jitterY2,
-            i === 0 ? 5 : 4,
-            preset.displacement * (i === 0 ? 1 : 1.25)
+            i === 0 ? primaryDepth : secondaryDepth,
+            preset.displacement * (i === 0 ? 1 : 1.15),
+            boltPoints
           );
-          strokeLayeredBolt(bolts, skin, i === 0 ? 1.05 : 0.62, i === 0 ? 1 : 0.78);
+          strokeLayeredBolt(boltPoints, skin, i === 0);
 
-          // Side branching arcs
-          if (Math.random() < preset.branchChance) {
-            const pick = bolts[Math.floor(1 + Math.random() * (bolts.length - 2))];
-            const dir = Math.random() > 0.5 ? 1 : -1;
-            const bx = pick.x + (Math.random() - 0.5) * 44;
-            const by = pick.y - (18 + Math.random() * 34) * (dir > 0 ? 1 : 0.4);
-            const branch = buildBolt(pick.x, pick.y, bx, by, 3, preset.displacement * 0.7);
-            strokeLayeredBolt(branch, skin, 0.48, 0.75);
+          if (i === 0 && Math.random() < preset.branchChance) {
+            const pairCount = boltPoints.length / 2;
+            const pickIdx = Math.floor(1 + Math.random() * Math.max(1, pairCount - 2)) * 2;
+            const px = boltPoints[pickIdx];
+            const py = boltPoints[pickIdx + 1];
+            buildBolt(
+              px,
+              py,
+              px + (Math.random() - 0.5) * 34,
+              py - (12 + Math.random() * 20),
+              branchDepth,
+              preset.displacement * 0.6,
+              branchPoints
+            );
+            strokeLayeredBolt(branchPoints, skin, false);
           }
         }
 
-        // Occasional upward wild plasma whips on Heavy / Overload
-        if (state.intensity !== "light" && Math.random() < (state.intensity === "overload" ? 0.85 : 0.45)) {
-          const startTip = Math.random() > 0.5 ? leftTip : rightTip;
-          const whip = buildBolt(
-            startTip.x,
-            startTip.y,
-            startTip.x + (Math.random() - 0.5) * 70,
-            startTip.y - (26 + Math.random() * 44),
-            3,
-            20
-          );
-          strokeLayeredBolt(whip, skin, 0.42, 0.66);
-        }
-
-        spawnSparks(preset.sparksPerFrame, skin);
+        spawnSparks(isMobileProfile ? preset.mobileSparksPerFrame : preset.sparksPerFrame);
       } else if (glowPower > 0.05) {
-        // Soft fading glow on prong tips after release
-        drawCorona(leftTip.x, leftTip.y, 18 * glowPower, skin, glowPower * 0.5);
-        drawCorona(rightTip.x, rightTip.y, 18 * glowPower, skin, glowPower * 0.5);
+        drawCoronaCircles(leftTip.x, leftTip.y, 13 * glowPower, skin);
+        drawCoronaCircles(rightTip.x, rightTip.y, 13 * glowPower, skin);
       }
 
-      updateParticles(dtScale);
-      ctx.restore();
+      updateAndDrawParticles(dtScale, skin);
     }
 
-    return { measure, render, isGlowing: () => glowPower > 0.02 || particles.length > 0 };
+    function hasActivity() {
+      return glowPower > 0.01 || activeParticleCount > 0;
+    }
+
+    function resetIdle() {
+      glowPower = 0;
+      activeParticleCount = 0;
+      for (let i = 0; i < MAX_POOL; i++) pool[i].active = false;
+      clearCanvas();
+    }
+
+    return {
+      measure,
+      render,
+      hasActivity,
+      resetIdle,
+      getStats: () => ({
+        dpr,
+        width: canvas.width,
+        height: canvas.height,
+        poolSize: maxParticlesForProfile(),
+        poolActive: activeParticleCount
+      })
+    };
   })();
 
   // =========================================================================
@@ -1092,11 +1268,13 @@
       AudioEngine.start();
       HapticsEngine.start();
       TorchEngine.startPulse();
+      ensureLoop();
     } else {
       AudioEngine.stop();
       HapticsEngine.stop();
       StrobeEngine.stop();
       TorchEngine.stopPulse();
+      ensureLoop();
     }
     updateDisplayUI();
     updateTriggerText();
@@ -1506,11 +1684,30 @@
   }
 
   // =========================================================================
-  // 11. MAIN ANIMATION LOOP (BATTERY PHYSICS, CANVAS, STROBE, LED TICK)
+  // 11. DEMAND-DRIVEN ANIMATION LOOP (STOPS COMPLETELY WHEN IDLE)
   // =========================================================================
   let lastHudTick = 0;
+  let rafId = null;
+
+  function needsLoop() {
+    return (
+      state.firing ||
+      state.cooldown ||
+      state.charge < 99.95 ||
+      ArcRenderer.hasActivity() ||
+      StrobeEngine.isActive()
+    );
+  }
+
+  function ensureLoop() {
+    if (rafId !== null) return;
+    if (!needsLoop()) return;
+    state.lastFrameTime = 0;
+    rafId = requestAnimationFrame(frame);
+  }
 
   function frame(now) {
+    rafId = null;
     if (!state.lastFrameTime) state.lastFrameTime = now;
     const dtMs = Math.min(80, Math.max(0, now - state.lastFrameTime));
     const dtSec = dtMs / 1000;
@@ -1525,8 +1722,8 @@
         showToast("Tụ điện cạn — đang tự nạp lại!", 1600);
         syncFiringState();
       }
-    } else {
-      const rechargeRate = state.cooldown ? 24 : 18;
+    } else if (state.charge < 100) {
+      const rechargeRate = state.cooldown ? 24 : 20;
       state.charge = Math.min(100, state.charge + rechargeRate * dtSec);
       if (state.cooldown && state.charge >= 26) {
         state.cooldown = false;
@@ -1534,16 +1731,23 @@
       }
     }
 
-    ArcRenderer.render(dtMs, state.firing);
+    ArcRenderer.render(now, dtMs, state.firing);
     StrobeEngine.update(now, state.firing);
 
-    if (now - lastHudTick >= 75) {
+    if (now - lastHudTick >= (isMobileProfile ? 90 : 75)) {
       lastHudTick = now;
       state.displayTick += 1;
       updateDisplayUI();
     }
 
-    requestAnimationFrame(frame);
+    if (needsLoop()) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      ArcRenderer.resetIdle();
+      StrobeEngine.stop();
+      state.lastFrameTime = 0;
+      updateDisplayUI();
+    }
   }
 
   // =========================================================================
@@ -1565,6 +1769,8 @@
     Object.defineProperty(window, "__STUN_GUN_STATE__", {
       configurable: true,
       get() {
+        const arcStats = ArcRenderer.getStats();
+        const vibStats = HapticsEngine.getStats();
         return {
           warningAccepted: state.warningAccepted,
           safetyOn: state.safetyOn,
@@ -1575,10 +1781,20 @@
           vibrateEnabled: state.vibrateEnabled,
           strobeEnabled: state.strobeEnabled,
           torchEnabled: state.torchEnabled,
+          torchSteadyFallback: TorchEngine.isSteadyFallback(),
           firing: state.firing,
           cooldown: state.cooldown,
           charge: Math.round(state.charge * 10) / 10,
+          rafRunning: rafId !== null,
+          isMobileProfile,
           arcFramesRendered: state.arcFramesRendered,
+          arcDpr: arcStats.dpr,
+          arcCanvasWidth: arcStats.width,
+          arcCanvasHeight: arcStats.height,
+          particlePoolSize: arcStats.poolSize,
+          particlePoolActive: arcStats.poolActive,
+          vibrateCallCount: vibStats.vibrateCallCount,
+          vibrateStopCount: vibStats.vibrateStopCount,
           audioState: AudioEngine.getState(),
           audioPlaying: AudioEngine.isPlaying(),
           vibrateSupported: HapticsEngine.isSupported(),
@@ -1598,7 +1814,6 @@
     ArcRenderer.measure();
     registerServiceWorker();
     exposeDebugState();
-    requestAnimationFrame(frame);
   }
 
   init();

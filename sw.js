@@ -1,4 +1,4 @@
-const CACHE_VERSION = "volt-x9-v1.0.0";
+const CACHE_VERSION = "volt-x9-v2.0.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
